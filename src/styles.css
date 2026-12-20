@@ -953,3 +953,33 @@ small,
 .km-tile.done:disabled {
   opacity: 0.45;
 }
+.preview-info {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 14px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  max-width: 80%;
+  text-align: center;
+}
+.pv-a {
+  color: var(--green);
+  font-weight: 800;
+}
+.pv-b {
+  color: #7048e8;
+  font-weight: 800;
+}
+.q-card[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.q-card[aria-disabled='true']:hover {
+  transform: none;
+}

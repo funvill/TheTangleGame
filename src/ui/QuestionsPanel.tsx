@@ -32,8 +32,8 @@ export function QuestionsPanel({ game, onAsk, onHover }: { game: Game; onAsk: (i
                     key={q.id}
                     className={`q-card ${asked ? 'asked' : ''} ${banned ? 'banned' : ''}`}
                     style={{ '--cat': info.color } as React.CSSProperties}
-                    disabled={disabled}
-                    onClick={() => onAsk(q.id)}
+                    aria-disabled={disabled}
+                    onClick={() => !disabled && onAsk(q.id)}
                     onMouseEnter={() => onHover(q.id)}
                     onMouseLeave={() => onHover(null)}
                     onFocus={() => onHover(q.id)}
