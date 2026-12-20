@@ -8,6 +8,7 @@
   --green: #18a058;
   --shadow: 0 4px 0 rgba(0, 0, 0, 0.18), 0 10px 24px rgba(0, 0, 0, 0.18);
   --radius: 16px;
+  color-scheme: light;
   font-family: ui-rounded, 'Hiragino Maru Gothic ProN', 'Arial Rounded MT Bold', 'Nunito', system-ui, sans-serif;
   color: var(--ink);
 }
@@ -23,6 +24,10 @@ body,
 }
 body {
   background: radial-gradient(circle at 30% 20%, #2a8a72, var(--felt) 45%, var(--felt-dark));
+}
+button,
+input {
+  color: var(--ink);
 }
 button {
   font: inherit;
