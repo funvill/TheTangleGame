@@ -4,7 +4,7 @@ import { hasApiKey } from '../google/streetview';
 
 const ORDER: Category[] = ['matching', 'measuring', 'radar', 'thermometer', 'photo'];
 
-export function QuestionsPanel({ game, onAsk }: { game: Game; onAsk: (id: string) => void }) {
+export function QuestionsPanel({ game, onAsk, onHover }: { game: Game; onAsk: (id: string) => void; onHover: (id: string | null) => void }) {
   const keyed = hasApiKey();
   return (
     <div className="questions">
@@ -34,6 +34,10 @@ export function QuestionsPanel({ game, onAsk }: { game: Game; onAsk: (id: string
                     style={{ '--cat': info.color } as React.CSSProperties}
                     disabled={disabled}
                     onClick={() => onAsk(q.id)}
+                    onMouseEnter={() => onHover(q.id)}
+                    onMouseLeave={() => onHover(null)}
+                    onFocus={() => onHover(q.id)}
+                    onBlur={() => onHover(null)}
                     title={disabled ? reason : q.prompt}
                   >
                     <span className="q-title">{q.title}</span>

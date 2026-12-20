@@ -17,6 +17,7 @@ export function GameScreen({ game, version, onChange, onQuit, onSettings }: { ga
   const [assist, setAssist] = useState(true);
   const [marked, setMarked] = useState<Set<number>>(new Set());
   const [tab, setTab] = useState<Tab>('questions');
+  const [hoverQ, setHoverQ] = useState<string | null>(null);
   const seenLog = useRef(game.log.length);
   const [reveals, setReveals] = useState<LogEntry[]>([]);
   const [minigameOpen, setMinigameOpen] = useState<number | null>(null);
@@ -51,6 +52,7 @@ export function GameScreen({ game, version, onChange, onQuit, onSettings }: { ga
           candidates={candidates}
           assist={assist}
           marked={marked}
+          previewQuestion={tab === 'questions' ? hoverQ : null}
         />
         <div className="map-toolbar">
           <StationSearch net={game.net} onPick={setSelected} />
@@ -140,7 +142,7 @@ export function GameScreen({ game, version, onChange, onQuit, onSettings }: { ga
           </span>
         </div>
         <div className="tab-body">
-          {tab === 'questions' ? <QuestionsPanel game={game} onAsk={(id) => act(() => game.ask(id))} /> : <LogView game={game} onSelect={setSelected} />}
+          {tab === 'questions' ? <QuestionsPanel game={game} onAsk={(id) => { setHoverQ(null); act(() => game.ask(id)); }} onHover={setHoverQ} /> : <LogView game={game} onSelect={setSelected} />}
         </div>
 
         <div className="footer-actions">

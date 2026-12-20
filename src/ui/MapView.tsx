@@ -41,9 +41,11 @@ interface Props {
   candidates: Set<number>;
   assist: boolean;
   marked: Set<number>;
+  /** Question card under the mouse: radar questions preview their circle. */
+  previewQuestion: string | null;
 }
 
-export function MapView({ game, version, selected, onSelect, candidates, assist, marked }: Props) {
+export function MapView({ game, version, selected, onSelect, candidates, assist, marked, previewQuestion }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const seekerMarker = useRef<maplibregl.Marker | null>(null);
@@ -102,6 +104,9 @@ export function MapView({ game, version, selected, onSelect, candidates, assist,
           source: 'overlays',
           paint: { 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [2, 2] },
         });
+        m.addSource('preview', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+        m.addLayer({ id: 'preview-fill', type: 'fill', source: 'preview', paint: { 'fill-color': '#e8590c', 'fill-opacity': 0.12 } });
+        m.addLayer({ id: 'preview-line', type: 'line', source: 'preview', paint: { 'line-color': '#e8590c', 'line-width': 3 } });
         m.addSource('stations', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
         m.addLayer({
           id: 'stations',
@@ -234,6 +239,17 @@ export function MapView({ game, version, selected, onSelect, candidates, assist,
       extraMarkers.current.push(new maplibregl.Marker({ element: div, anchor: 'bottom' }).setLngLat(net.coord(game.hider)).addTo(m));
     }
   }, [ready, version, game, candidates, assist, marked, selected]);
+
+  // preview the radar circle of the question card under the mouse
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m) return;
+    const km = previewQuestion ? QUESTION_BY_ID.get(previewQuestion)?.radiusKm : undefined;
+    const features = km
+      ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [circleRing(game.net.coord(game.seeker), km)] } }]
+      : [];
+    (m.getSource('preview') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
+  }, [ready, previewQuestion, game, version]);
 
   // follow the seeker after a ride
   const lastSeeker = useRef(game.seeker);
