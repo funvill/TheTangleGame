@@ -31,7 +31,7 @@ export interface AnswerRecord {
 export type LogEntry =
   | { type: 'start'; at: number; text: string }
   | { type: 'travel'; at: number; from: number; to: number; minutes: number; route: Route; extra: string[] }
-  | { type: 'question'; at: number; questionId: string; seeker: number; answer?: Answer; photo?: { station: number; kind: PhotoKind }; note?: string }
+  | { type: 'question'; at: number; questionId: string; seeker: number; answer?: Answer; prevSeeker?: number; ruledOut?: number; photo?: { station: number; kind: PhotoKind }; note?: string }
   | { type: 'veto'; at: number; questionId: string }
   | { type: 'randomize'; at: number; from: string; to: string }
   | { type: 'curse'; at: number; card: Extract<CardDef, { kind: 'curse' }>; detail?: string }
@@ -200,8 +200,10 @@ export class Game {
     this.spend(QUESTION_COST_MIN[q.category]);
     if (q.evaluate) {
       const answer = q.evaluate({ net: this.net, hider: this.hider, seeker: this.seeker, prevSeeker: this.lastAskStation });
+      const before = this.candidates().length;
       this.records.push({ questionId: q.id, seeker: this.seeker, prevSeeker: this.lastAskStation, answer, epoch: this.epoch });
-      this.log.push({ type: 'question', at: this.clock, questionId: q.id, seeker: this.seeker, answer });
+      const ruledOut = before - this.candidates().length;
+      this.log.push({ type: 'question', at: this.clock, questionId: q.id, seeker: this.seeker, prevSeeker: this.lastAskStation, answer, ruledOut });
     } else {
       this.log.push({ type: 'question', at: this.clock, questionId: q.id, seeker: this.seeker, photo: { station: this.hider, kind: q.photo! } });
     }

@@ -3,7 +3,7 @@ import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useEffect, useRef, useState } from 'react';
 import type { Game } from '../engine/game';
-import { circleRing } from '../engine/geo';
+import { circleRing, halfPlane } from '../engine/geo';
 import { QUESTION_BY_ID } from '../engine/questions';
 
 // Vite moves maplibre into its own bundle, so point it at its worker file explicitly.
@@ -120,7 +120,7 @@ export function MapView({ game, version, selected, onSelect, candidates, assist,
             'circle-color': ['match', ['get', 'state'], 'cand', '#ffffff', 'ruled', '#b9bec7', 'searched', '#ff6b6b', '#d5d9e0'],
             'circle-stroke-color': ['match', ['get', 'state'], 'cand', '#1d2433', '#9aa1ad'],
             'circle-stroke-width': ['match', ['get', 'state'], 'cand', 1.6, 0.6],
-            'circle-opacity': ['match', ['get', 'state'], 'out', 0.5, 1],
+            'circle-opacity': ['match', ['get', 'state'], 'out', 0.5, 'ruled', 0.45, 1],
           },
         });
         m.addLayer({
@@ -196,6 +196,14 @@ export function MapView({ game, version, selected, onSelect, candidates, assist,
           geometry: { type: 'Polygon' as const, coordinates: [circleRing(net.coord(r.seeker), km)] },
         };
       });
+    // thermometer: shade the side of the line the answer ruled out
+    for (const r of game.records) {
+      if (r.epoch !== game.epoch || !r.questionId.startsWith('thermo-')) continue;
+      const now = net.coord(r.seeker);
+      const before = net.coord(r.prevSeeker);
+      const ring = r.answer === 'hotter' ? halfPlane(now, before) : halfPlane(before, now);
+      overlays.push({ type: 'Feature' as const, properties: { color: '#e03131' }, geometry: { type: 'Polygon' as const, coordinates: [ring] } });
+    }
     (m.getSource('overlays') as GeoJSONSource).setData({ type: 'FeatureCollection', features: overlays });
 
     // seeker pawn

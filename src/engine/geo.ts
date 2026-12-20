@@ -25,3 +25,23 @@ export function circleRing(center: LngLat, km: number, steps = 64): LngLat[] {
   for (let i = 0; i <= steps; i++) ring.push(offset(center, km, (360 * i) / steps));
   return ring;
 }
+
+/**
+ * Polygon covering the half of the map that is nearer to `cold` than to `hot`
+ * (the side ruled out by a thermometer answer), cut off at `km` from the midpoint.
+ */
+export function halfPlane(hot: LngLat, cold: LngLat, km = 400): LngLat[] {
+  const k = Math.cos(toRad((hot[1] + cold[1]) / 2));
+  const mid: LngLat = [(hot[0] + cold[0]) / 2, (hot[1] + cold[1]) / 2];
+  // direction from hot to cold, in a local flat frame
+  let dx = (cold[0] - hot[0]) * k;
+  let dy = cold[1] - hot[1];
+  const len = Math.hypot(dx, dy) || 1;
+  dx /= len;
+  dy /= len;
+  const deg = km / 111.32;
+  const px = -dy;
+  const py = dx;
+  const pt = (along: number, side: number): LngLat => [mid[0] + ((px * side + dx * along) * deg) / k, mid[1] + (py * side + dy * along) * deg];
+  return [pt(0, -1), pt(0, 1), pt(1, 1), pt(1, -1), pt(0, -1)];
+}

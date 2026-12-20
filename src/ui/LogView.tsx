@@ -35,6 +35,8 @@ function Entry({ game, e, i, onSelect }: { game: Game; e: LogEntry; i: number; o
           </div>
           <div className="q-text">“{q.prompt}”</div>
           {e.answer && <div className={`answer a-${e.answer}`}>{answerText(q, e.answer)}</div>}
+          {q.category === 'thermometer' && e.prevSeeker !== undefined && <div className="sub">Compared with {net.station(e.prevSeeker).en}, where you asked before.</div>}
+          {e.ruledOut !== undefined && <div className="sub">Ruled out {e.ruledOut} station{e.ruledOut === 1 ? '' : 's'}.</div>}
           {e.photo && <PhotoAnswer game={game} station={e.photo.station} kind={e.photo.kind} entryKey={`${i}`} />}
           {stale && <div className="sub">The hider has moved since this answer.</div>}
         </div>
