@@ -2,7 +2,9 @@
 
 A browser puzzle game in the spirit of *Jet Lag: The Game*'s Hide + Seek, played solo against a computer hider on the rail network around Tokyo, with GeoGuessr-style Street View photo answers.
 
-> "Hide & Rail" is a placeholder name.
+> "Hide & Rail" is a placeholder name. Handing this over? Start with [docs/HANDOFF.md](docs/HANDOFF.md).
+
+![Answers on the map: a radar circle, a thermometer cut and the stations still possible](docs/screenshots/2-answers.jpg)
 
 ## How a round works
 
@@ -18,6 +20,15 @@ A browser puzzle game in the spirit of *Jet Lag: The Game*'s Hide + Seek, played
 5. Travel to the station you think it is and **Search** (10 min).
 6. Your score is the total simulated time; **lower is better**. At **12 hours** the hider wins.
 
+### Reading the map
+
+- White dots are stations the hider could still be at; pale grey ones are ruled out by your answers (untick *Grey out ruled-out stations* to do the deduction yourself). Faint dots are outside the 1 hour zone.
+- Answered radars draw green (yes) or red (no) circles. Answered thermometers draw a dashed line and shade the side they ruled out.
+- **Hover a question card to preview it.** Every possible station turns green or purple by the answer it would give, and a box shows the count of each. Radar shows its circle, thermometer the line it would cut. Click a station first to preview asking from there (you'd still have to ride there to ask).
+- Each answer in the log says how many stations it ruled out.
+
+![Hovering a question previews the split](docs/screenshots/3-preview.jpg)
+
 ### The hider's cards
 
 Each answer lets the hider draw cards in the background (matching and measuring draw 3 keep 1, radar and thermometer draw 2 keep 1, photos draw 1). You see how many cards it holds, never which.
@@ -25,6 +36,10 @@ Each answer lets the hider draw cards in the background (matching and measuring 
 - **Time bonuses** (+5 to +30 min) still in its hand when you find it are added to your time. If that pushes you past 12 hours, the hider wins.
 - **Powerups**: Veto, Randomize, Discard/Draw, Draw 1 Expand, Duplicate, and Move (the hider runs to a new station and tells you the old one; earlier answers stop counting).
 - **Curses**: four 30 to 60 second minigames (kanji match, station hangman, labyrinth, find-the-station map), where failing costs 30 minutes, plus Jammed Door and Gambler's Feet (slow your next ride), Drained Brain (bans 3 questions) and Spotty Memory (locks a question type).
+
+| Hider plays a card | Curse minigame | Found! |
+| --- | --- | --- |
+| ![Curse card](docs/screenshots/4-curse-card.jpg) | ![Kanji match minigame](docs/screenshots/5-minigame.jpg) | ![End screen](docs/screenshots/6-found.jpg) |
 
 ### Hider skill
 
@@ -40,6 +55,8 @@ npm install
 cp .env.example .env.local   # optional: add your Google key here
 npm run dev                  # http://localhost:5173
 ```
+
+![Setup screen](docs/screenshots/1-setup.jpg)
 
 Without a Google key the game runs fully, but photo questions are switched off. You can also paste a key into **Settings** in the game; it is kept only in your browser's local storage.
 
